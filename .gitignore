@@ -1,0 +1,5 @@
+data/
+node_modules/
+render-secrets.tmp
+*.log
+.DS_Store

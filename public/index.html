@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fc">
+  <title>نور | منصة الحل الذكي</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg-orb orb-a" aria-hidden="true"></div>
+  <div class="bg-orb orb-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M16 3l3.6 8.6L28 15l-8.4 3.4L16 27l-3.6-8.6L4 15l8.4-3.4L16 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="15" r="2.6" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <h1>نور</h1>
+        <p>منصة الحل الذكي لكورسات QUREO</p>
+      </div>
+    </div>
+    <button id="logoutButton" class="ghost-btn" type="button" hidden>تسجيل الخروج</button>
+  </header>
+
+  <main class="page">
+    <section id="introCard" class="view">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">✦ تجربة تعلّم أذكى</span>
+          <h2>اختار مسارك،<br><span>وخلّي الباقي علينا</span></h2>
+          <p class="lead">سجّل بيانات QUREO، ارفع إيصال الدفع، وبعد التأكيد هتشوف كل فصل واخد ألماسه من غير ما تقلق.</p>
+          <div class="hero-facts">
+            <div><strong>42</strong><span>مرحلة JavaScript</span></div>
+            <div><strong>100%</strong><span>دقة الإجابات</span></div>
+            <div><strong>24/7</strong><span>متابعة تلقائية</span></div>
+          </div>
+          <button id="continueButton" class="btn primary lg" type="button">اختار مسارك <span aria-hidden="true">↓</span></button>
+        </div>
+
+        <div class="hero-panel" aria-hidden="true">
+          <div class="panel-head">
+            <span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-dot"></span>
+            <small>تقدمك</small>
+          </div>
+          <div class="panel-body">
+            <div class="panel-ring"><span>86%</span></div>
+            <div class="panel-rows">
+              <div><span>الفصول المكتملة</span><strong>36 / 42</strong></div>
+              <div><span>الألماس</span><strong>180 / 210</strong></div>
+              <div class="panel-bar"><i class="w86"></i></div>
+              <div class="panel-bar mint"><i class="w86"></i></div>
+            </div>
+          </div>
+          <div class="panel-foot"><span>آخر تحديث</span><strong>الآن</strong></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div><h3>المسارات</h3><p>كل المسارات مفتوحة — اختار مسارك وهتكمل خطوة الدفع.</p></div>
+        <span class="section-chip">كل المسارات متاحة</span>
+      </div>
+      <div id="trackGrid" class="track-grid"></div>
+    </section>
+
+    <section id="requestCard" class="view card" hidden>
+      <div class="view-head">
+        <span class="step-badge">01</span>
+        <div><h2>بياناتك وإيصال الدفع</h2><p>الباسورد بيتبعت لـ QUREO وبيتحفظ داخل قاعدة مشفرة عشان الأدمن يجهّز المسار.</p></div>
+        <span id="selectedTrackLabel" class="section-chip">—</span>
+      </div>
+
+      <form id="requestForm" autocomplete="off">
+        <div class="form-grid">
+          <div class="field">
+            <label for="studentId">كود التلميذ</label>
+            <input id="studentId" name="studentId" type="text" inputmode="numeric" placeholder="مثال: 474677343" required>
+          </div>
+          <div class="field">
+            <label for="password">باسورد QUREO</label>
+            <input id="password" name="password" type="password" placeholder="اكتب الباسورد" required>
+          </div>
+          <div class="field">
+            <label for="sender">الانستا / الرقم اللي حوّلت منه <span class="req">مهم</span></label>
+            <input id="sender" name="sender" type="text" maxlength="120" placeholder="مثال: @ahmed_mohamed" required>
+          </div>
+          <div class="field">
+            <label for="reference">رقم العملية <span class="opt">(اختياري)</span></label>
+            <input id="reference" name="reference" type="text" maxlength="120" placeholder="مثال: 302914">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="screenshot">صورة تحويل انستا باي</label>
+          <label class="dropzone" for="screenshot">
+            <span class="drop-icon">↑</span>
+            <strong id="uploadLabel">اضغط هنا وارفع صورة العملية</strong>
+            <small>JPG / PNG / WebP — حتى 6 ميجابايت</small>
+          </label>
+          <input id="screenshot" name="screenshot" type="file" accept="image/jpeg,image/png,image/webp" hidden required>
+        </div>
+
+        <div class="pay-note">
+          <span class="pay-icon">◇</span>
+          <div>
+            <strong id="priceLabel">المبلغ: 100 جنيه مصري</strong>
+            <p>حوّل على انستا باي وارفع الصورة. أول ما أنت تؤكد، الحل هيبدأ فورًا.</p>
+          </div>
+        </div>
+
+        <div id="requestError" class="error" hidden></div>
+        <div class="form-actions">
+          <button id="requestButton" class="btn primary lg" type="submit">إرسال للمراجعة</button>
+          <button id="backToGrades" class="btn text-btn" type="button">رجوع للمسارات</button>
+        </div>
+      </form>
+
+      <div class="alt-paths">
+        <div class="alt-head">
+          <h3>أو كمل بطريقة تانية</h3>
+          <p>نفس المسار اللي اخترته فوق — اختار أنسب لك.</p>
+        </div>
+        <div class="access-grid">
+          <div class="access-card">
+            <div class="access-icon">⌁</div>
+            <div>
+              <h4>معاك كود تفعيل؟</h4>
+              <p>اكتب الكود اللي وصلك مع بيانات حسابك — الحل هيبدأ فورًا.</p>
+            </div>
+            <form id="redeemForm">
+              <input id="redeemCode" type="text" placeholder="NOOR-XXXX-XXXX-XXXX" required>
+              <div class="inline-two">
+                <input id="redeemStudentId" type="text" placeholder="كود التلميذ" required>
+                <input id="redeemPassword" type="password" placeholder="الباسورد" required>
+              </div>
+              <button class="btn dark sm" type="submit">تفعيل الحل</button>
+            </form>
+            <div id="redeemError" class="error" hidden></div>
+          </div>
+
+          <div class="access-card">
+            <div class="access-icon">↻</div>
+            <div>
+              <h4>عندك حساب مُفعّل؟</h4>
+              <p>ادخل كودك وباسوردك عشان تشوف التقدم من غير ما تدفع تاني.</p>
+            </div>
+            <form id="claimForm">
+              <input id="claimStudentId" type="text" placeholder="كود التلميذ" required>
+              <input id="claimPassword" type="password" placeholder="الباسورد" required>
+              <button class="btn quiet sm" type="submit">عرض التقدم</button>
+            </form>
+            <div id="claimError" class="error" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pendingCard" class="view card narrow" hidden>
+      <div class="view-head">
+        <span class="step-badge">02</span>
+        <div><h2>استنّى تأكيد الدفع</h2><p>وصلنا الصورة. هتفتح الصفحة لوحدها بعد الموافقة.</p></div>
+      </div>
+      <div class="waiting-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <ol class="steps-list">
+        <li class="done">إرسال البيانات والصورة</li>
+        <li class="current">مراجعة الدفع</li>
+        <li>بدء الحل تلقائيًا</li>
+      </ol>
+      <p id="pendingHint" class="hint">سيب الصفحة مفتوحة أو ارجع لها بعد شوية.</p>
+      <button id="pendingRefresh" class="btn quiet" type="button">تحديث الحالة</button>
+    </section>
+
+    <section id="dashboard" class="view card" hidden>
+      <div class="view-head dash-head">
+        <span class="step-badge">03</span>
+        <div><h2>الحل شغال</h2><p id="studentLine">—</p></div>
+        <span class="status-pill success">✅ تم الدفع</span>
+      </div>
+
+      <div id="reloginBox" class="notice warning" hidden>
+        <strong>محتاج تسجّل دخول مرة تانية</strong>
+        <p>جلسة QUREO انتهت. اكتب كود التلميذ والباسورد من غير ما تدفع تاني.</p>
+        <form id="reloginForm" class="inline-form">
+          <input id="reloginId" type="text" placeholder="كود التلميذ" required>
+          <input id="reloginPassword" type="password" placeholder="الباسورد" required>
+          <button class="btn primary sm" type="submit">تحديث الدخول</button>
+        </form>
+        <div id="reloginError" class="error" hidden></div>
+      </div>
+
+      <div class="progress-grid">
+        <div class="progress-card">
+          <div class="progress-label"><span>الفصول المكتملة</span><strong id="chapterLabel">0 / 42</strong></div>
+          <div class="progress-track"><div id="chapterBar" class="progress-fill"></div></div>
+          <div class="progress-label second"><span>الألماس</span><strong id="diamondLabel">0 / 210</strong></div>
+          <div class="progress-track"><div id="diamondBar" class="progress-fill mint"></div></div>
+        </div>
+        <div class="mini-stats">
+          <div><span>الفصل الحالي</span><strong id="currentChapter">—</strong></div>
+          <div><span>المتبقي</span><strong id="remainingChapters">—</strong></div>
+          <div><span>حالة الحل</span><strong id="solveState">جاهز</strong></div>
+        </div>
+      </div>
+
+      <div class="form-actions dash-actions">
+        <button id="solveButton" class="btn primary lg" type="button">ابدأ الحل / أكمل</button>
+        <button id="refreshButton" class="btn quiet" type="button">تحديث التقدم</button>
+      </div>
+      <div id="solveError" class="error" hidden></div>
+
+      <div class="log-wrap">
+        <div class="log-head"><h3>سجل الحل</h3><span id="jobStatus" class="status">جاهز</span></div>
+        <div id="logBox" class="log-box" aria-live="polite">
+          <div class="log-empty">هنا هتشوف حالة كل فصل أول بأول.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">الدفع مرة واحدة لكل كود طالب · الإجابات مش بتتبعت للمتصفح أبدًا.</footer>
+  <script src="/app.js"></script>
+</body>
+</html>

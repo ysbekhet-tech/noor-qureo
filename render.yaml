@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: noor-qureo
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      - key: ADMIN_PATH
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false

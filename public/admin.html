@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>نور | لوحة التحكم</title>
+  <link rel="stylesheet" href="__ADMIN_BASE__/assets/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+
+  <section id="adminLogin" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="login-mark" aria-hidden="true">✦</span>
+        <div>
+          <h1>نور</h1>
+          <p>لوحة التحكم</p>
+        </div>
+      </div>
+      <span class="pill">منطقة محمية</span>
+      <h2>ادخل كلمة سر الأدمن</h2>
+      <p class="muted">الرابط السري لوحده مش كفاية — لازم كلمة السر كمان. كل محاولة بتتسجّل.</p>
+      <form id="loginForm">
+        <label for="adminPassword">كلمة السر</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required>
+        <div id="loginError" class="error" hidden></div>
+        <button class="btn primary" type="submit">دخول اللوحة</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="adminPanel" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="side-brand">
+        <span class="side-mark" aria-hidden="true">✦</span>
+        <div>
+          <strong>نور</strong>
+          <small>لوحة التحكم</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="أقسام لوحة التحكم">
+        <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">◫</span><span>نظرة عامة</span></button>
+        <button class="nav-item" type="button" data-view="payments"><span class="nav-icon">◇</span><span>الدفعات والتأكيد</span><span id="navPending" class="nav-badge" hidden>0</span></button>
+        <button class="nav-item" type="button" data-view="codes"><span class="nav-icon">⌁</span><span>أكواد التفعيل</span></button>
+        <button class="nav-item" type="button" data-view="direct"><span class="nav-icon">↗</span><span>حل مباشر</span></button>
+        <button class="nav-item" type="button" data-view="students"><span class="nav-icon">◎</span><span>الطلاب</span></button>
+        <button class="nav-item" type="button" data-view="audit"><span class="nav-icon">≡</span><span>سجل التدقيق</span></button>
+      </nav>
+
+      <div class="side-foot">
+        <button id="notifyButton" class="side-btn" type="button">🔔 التنبيهات</button>
+        <button id="adminLogout" class="side-btn" type="button">خروج</button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="workspace-top">
+        <div>
+          <h1 id="viewTitle">نظرة عامة</h1>
+          <p id="viewSubtitle">صورة سريعة عن الطلاب والدفعات والحل.</p>
+        </div>
+        <div class="top-actions">
+          <span id="lastUpdated" class="last-updated">—</span>
+          <button id="refreshButton" class="btn soft" type="button">تحديث</button>
+        </div>
+      </header>
+
+      <div id="newPaymentToast" class="payment-toast" role="status" hidden>
+        <span class="toast-icon" aria-hidden="true">🔥</span>
+        <div class="toast-copy">
+          <strong>عملية دفع جديدة</strong>
+          <span>طالب رفع صورة تحويل — راجعها وأكّد وصول الفلوس.</span>
+        </div>
+        <button id="toastGo" class="btn primary sm" type="button">روح للدفعات</button>
+      </div>
+
+      <main class="content">
+        <section id="view-overview" class="admin-view active">
+          <div class="overview-hero">
+            <div>
+              <span class="eyebrow">لوحة اليوم</span>
+              <h2>كل حاجة تحت إيدك</h2>
+              <p>الطلاب، الدفعات، الأكواد، والحل — كل صفحة لوحدها عشان تاخد قرارك بسرعة.</p>
+            </div>
+            <div class="quick-actions">
+              <button class="btn primary" type="button" data-goto="payments">مراجعة الدفعات ←</button>
+              <button class="btn soft" type="button" data-goto="direct">حل مباشر</button>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card"><span>إجمالي الطلاب</span><strong id="statStudents">0</strong><small>كل الحسابات المسجّلة</small></div>
+            <div class="stat-card"><span>دفعات مؤكدة</span><strong id="statApproved">0</strong><small>حسابات مفعّلة</small></div>
+            <div id="pendingStatCard" class="stat-card"><span>بانتظار المراجعة</span><strong id="statPending">0</strong><small>عمليات جديدة</small></div>
+            <div class="stat-card"><span>حلول شغالة</span><strong id="statRunning">0</strong><small>قيد التنفيذ</small></div>
+          </div>
+
+          <div class="split-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h3>الطلاب حسب المسار</h3><p>عدد الطلاب والمفعّل من كل فصل.</p></div><span class="chip">حسب الفصل</span></div>
+              <div id="trackBreakdown" class="track-breakdown"><div class="empty">لا توجد بيانات بعد.</div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>آخر الدفعات</h3><p>أحدث العمليات اللي وصلت.</p></div><button class="link-btn" type="button" data-goto="payments">كل الدفعات ←</button></div>
+              <div id="recentPayments" class="recent-list"><div class="empty">لا توجد دفعات بعد.</div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h3>آخر النشاطات</h3><p>ملخص سريع من سجل التدقيق.</p></div><button class="link-btn" type="button" data-goto="audit">السجل الكامل ←</button></div>
+            <div id="overviewAudit" class="audit-list"><div class="empty">لا توجد أحداث بعد.</div></div>
+          </div>
+        </section>
+
+        <section id="view-payments" class="admin-view" hidden>
+          <div class="mini-stats-row">
+            <div class="mini-stat"><span>بانتظار المراجعة</span><strong id="payPendingCount">0</strong></div>
+            <div class="mini-stat"><span>مؤكدة</span><strong id="payApprovedCount">0</strong></div>
+            <div class="mini-stat"><span>مرفوضة</span><strong id="payRejectedCount">0</strong></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>تأكيدات الدفع</h2><p id="adminHint">راجع الصورة، وتأكد إن الفلوس وصلت من الانستا/الرقم المكتوب. الصورة بتتحذف فور القرار.</p></div>
+              <span id="payCount" class="chip">0 عملية</span>
+            </div>
+            <div id="decisionError" class="error" hidden></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الصورة</th><th>كود الطالب</th><th>الاسم</th><th>الباسورد</th><th>المسار</th><th>رقم العملية</th>
+                    <th>حوّل من</th><th>التاريخ</th><th>الحالة</th><th>ملاحظة</th><th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="requestsBody"><tr><td colspan="11" class="empty">لا توجد طلبات.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-codes" class="admin-view" hidden>
+          <div class="panel">
+            <div class="panel-head"><div><h2>توليد أكواد التفعيل</h2><p>الكود هيظهر مرة واحدة بس، ويتخزن منه hash مشفر. الطالب يدخله من صندوق «معاك كود تفعيل؟».</p></div></div>
+            <form id="codeForm" class="form-row">
+              <select id="codeTrack" aria-label="المسار" required></select>
+              <input id="codeCount" type="number" min="1" max="50" value="1" aria-label="عدد الأكواد" required>
+              <input id="codeDays" type="number" min="1" max="365" value="30" aria-label="مدة الصلاحية بالأيام" required>
+              <input id="codeNote" type="text" maxlength="200" placeholder="ملاحظة (اختياري)">
+              <button id="codeButton" class="btn primary" type="submit">توليد أكواد</button>
+            </form>
+            <div id="codeError" class="error" hidden></div>
+            <div id="codeResult" class="notice success" hidden>
+              <textarea id="codeOutput" rows="4" readonly></textarea>
+              <button id="copyCodes" class="btn soft sm" type="button">نسخ الأكواد</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h3>الأكواد الصادرة</h3><p>الحالة بتاعة كل كود ومين استخدمه.</p></div><span id="codesCount" class="chip">0 كود</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>الكود</th><th>المسار</th><th>الحالة</th><th>الصلاحية</th><th>المستفيد</th></tr></thead>
+                <tbody id="codesBody"><tr><td colspan="5" class="empty">لا توجد أكواد بعد.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-direct" class="admin-view" hidden>
+          <div class="panel direct-panel">
+            <div class="panel-head"><div><h2>حل مباشر للطالب</h2><p>لو الطالب كلّمك ودى لك كوده وباسورده، اكتبهم هنا. الباسورد هيحفظ داخل القاعدة المشفرة.</p></div></div>
+            <div class="notice">مع «ولّد كود للطالب» مفعّل: الحل هيبدأ لما الطالب يدخل الكود والبيانات في الصفحة. لو الكود متوقف، الحل بيبدأ فورًا.</div>
+            <form id="directForm" class="direct-form">
+              <div class="field"><label for="directTrack">المسار</label><select id="directTrack" required></select></div>
+              <div class="field"><label for="directStudentId">كود التلميذ</label><input id="directStudentId" type="text" placeholder="مثال: 474677343" required></div>
+              <div class="field"><label for="directPassword">باسورد QUREO</label><input id="directPassword" type="password" placeholder="الباسورد" required></div>
+              <div class="field"><label for="directNote">ملاحظة <span class="opt">(اختياري)</span></label><input id="directNote" type="text" maxlength="300" placeholder="رقم العملية أو ملاحظة"></div>
+              <label class="check-line full"><input id="directIssueCode" type="checkbox" checked> ولّد كود للطالب</label>
+              <button id="directButton" class="btn primary full" type="submit">ادخل وابدأ الحل</button>
+            </form>
+            <div id="directError" class="error" hidden></div>
+            <div id="directResult" class="notice success" hidden>
+              <span id="directMessage"></span>
+              <div class="code-line" hidden><code id="directCode"></code><button id="copyDirectCode" class="btn soft sm" type="button">نسخ الكود</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-students" class="admin-view" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>الطلاب</h2><p>كل حساب ولسّه حالة دفعه وتقدّمه.</p></div>
+              <div class="head-tools"><input id="studentSearch" type="search" placeholder="ابحث بالكود أو الاسم أو المسار"><span id="studentsCount" class="chip">0 طالب</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>كود الطالب</th><th>الاسم</th><th>المسار</th><th>الدفع</th><th>التقدم</th><th>الحل</th><th>التاريخ</th></tr></thead>
+                <tbody id="studentsBody"><tr><td colspan="7" class="empty">لا توجد طلاب بعد.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-audit" class="admin-view" hidden>
+          <div class="panel">
+            <div class="panel-head"><div><h2>سجل التدقيق</h2><p>كل دخول، دفع، موافقة، وتوليد كود موثّق هنا.</p></div><span class="chip">آخر 500 حدث</span></div>
+            <div id="auditList" class="audit-list"><div class="empty">لا توجد أحداث بعد.</div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="__ADMIN_BASE__/assets/app.js"></script>
+</body>
+</html>

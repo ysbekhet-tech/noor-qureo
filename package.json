@@ -1,0 +1,12 @@
+{
+  "name": "qureo-paid-platform",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Secure online platform: Grade 1 secondary students submit InstaPay proof, admin approves, then the JavaScript course is completed. Encrypted local datastore, no runtime dependencies.",
+  "scripts": {
+    "start": "node server.js",
+    "key": "node tools/gen-key.js",
+    "hash": "node tools/hash-password.js",
+    "test": "node --test test/*.test.js"
+  }
+}

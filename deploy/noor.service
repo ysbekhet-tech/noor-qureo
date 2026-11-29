@@ -1,0 +1,28 @@
+[Unit]
+Description=Noor QUREO platform
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=noor
+Group=noor
+WorkingDirectory=/opt/noor
+EnvironmentFile=/etc/noor/env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=2
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/opt/noor/data
+
+[Install]
+WantedBy=multi-user.target
