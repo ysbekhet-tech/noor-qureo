@@ -32,6 +32,7 @@ const PORT = Number(process.env.PORT || 3000);
 const BASE = 'https://me-tp.qureo.education';
 const MAX_DIAMOND_PER_CHAPTER = 5;
 const DEFAULT_TRACK = 'grade1_js';
+const BUILD_VERSION = '1.0.1';
 
 // Public service catalogue inspired by the publicly visible QUREO solver market.
 // All tracks accept submissions so students can log in while each course is
@@ -896,6 +897,7 @@ async function handlePublicApi(request, response, url, method) {
   if (method === 'GET' && pathname === '/api/config') {
     sendJson(response, 200, {
       ok: true,
+      version: BUILD_VERSION,
       price: 100,
       tracks: Object.values(TRACKS).map(publicTrack),
       paymentMethods: [
