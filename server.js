@@ -274,6 +274,12 @@ async function qureoLogin(studentId, password) {
     let detail = '';
     try { detail = await response.text(); } catch { /* ignore */ }
     if (detail.includes('password_mismatch')) throw credentialError();
+    if (response.status === 403 || /<html|blocked|access denied/i.test(detail.slice(0, 1000))) {
+      const error = new Error('QUREO بيمنع الدخول من سيرفر الاستضافة الحالي. جرّب الرابط البديل أو استخدم استضافة بعنوان مش ممنوع.');
+      error.status = 502;
+      error.code = 'QUREO_BLOCKED';
+      throw error;
+    }
     throw new Error(`تعذّر الدخول (${response.status}) ${detail.slice(0, 200)}`);
   }
 

@@ -193,6 +193,26 @@ test('wrong QUREO credentials become a clear 401 error', async () => {
   }
 });
 
+test('QUREO IP block becomes a clear 502 error', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = async () => ({
+    status: 403,
+    ok: false,
+    headers: { getSetCookie: () => [], get: () => null },
+    text: async () => '<HTML><TITLE>ERROR</TITLE><BODY>Forbidden</BODY></HTML>',
+  });
+  try {
+    await assert.rejects(
+      () => qureoLogin('any-user', 'any-password'),
+      (error) => error.status === 502
+        && error.code === 'QUREO_BLOCKED'
+        && /QUREO بيمنع الدخول/.test(error.message),
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test('wrong credentials return 401 and store nothing', async (t) => {
   await start();
   const port = server.address().port;
