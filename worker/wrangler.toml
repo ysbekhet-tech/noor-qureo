@@ -1,0 +1,7 @@
+name = "noor-qureo"
+main = "index.js"
+compatibility_date = "2026-11-29"
+
+# ORIGIN_URL is set as a Worker secret:
+#   npx wrangler secret put ORIGIN_URL
+# Current value: https://academics-explained-makeup-valves.trycloudflare.com

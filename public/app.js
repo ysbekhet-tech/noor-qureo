@@ -209,7 +209,7 @@ function renderTracks(tracks) {
   if (!tracks?.length) {
     tracks = [{
       id: 'grade1_js', label: 'الصف الأول الثانوي', courseLabel: 'JavaScript',
-      price: 100, chapters: 42, enabled: true, free: false,
+      price: 120, chapters: 42, enabled: true, free: false,
     }];
   }
   state.tracks = tracks;
