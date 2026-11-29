@@ -7,6 +7,8 @@
     "start": "node server.js",
     "key": "node tools/gen-key.js",
     "hash": "node tools/hash-password.js",
+    "seed:demo": "node tools/seed-demo.js",
+    "demo:clear": "node tools/seed-demo.js --clear",
     "test": "node --test test/*.test.js"
   }
 }

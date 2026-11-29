@@ -44,6 +44,7 @@ const auditLabels = {
   admin_direct_solve: 'حل مباشر من الأدمن',
   code_batch_created: 'توليد أكواد تفعيل',
   code_redeemed: 'تفعيل كود من طالب',
+  code_deleted: 'حذف كود تفعيل',
 };
 
 function el(tag, className, text) {
@@ -285,18 +286,35 @@ function renderCodes(items) {
   setText('codesCount', `${items.length} كود`);
   const body = $('codesBody');
   if (!items.length) {
-    body.innerHTML = '<tr><td colspan="5" class="empty">لا توجد أكواد بعد.</td></tr>';
+    body.innerHTML = '<tr><td colspan="6" class="empty">لا توجد أكواد بعد.</td></tr>';
     return;
   }
   body.innerHTML = '';
   for (const item of items) {
     const row = document.createElement('tr');
+
+    const actionCell = document.createElement('td');
+    const del = el('button', 'btn reject sm', 'حذف');
+    del.type = 'button';
+    del.addEventListener('click', async () => {
+      if (!window.confirm(`هيتم حذف الكود ${item.id} نهائيًا. متأكد؟`)) return;
+      try {
+        setError('codeDeleteError', '');
+        await api(`/api/codes?id=${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+        await loadAll();
+      } catch (error) {
+        setError('codeDeleteError', error.message);
+      }
+    });
+    actionCell.appendChild(del);
+
     row.append(
       textCell(item.id),
       textCell(trackLabel(item.track)),
       badgeCell(item.status),
       textCell(item.redeemedAt ? formatDate(item.redeemedAt) : formatDate(item.expiresAt)),
       textCell(item.redeemedBy || '—'),
+      actionCell,
     );
     body.appendChild(row);
   }

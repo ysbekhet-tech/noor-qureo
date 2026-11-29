@@ -147,11 +147,12 @@
             <div class="panel-head"><div><h2>توليد أكواد التفعيل</h2><p>الكود هيظهر مرة واحدة بس، ويتخزن منه hash مشفر. الطالب يدخله من صندوق «معاك كود تفعيل؟».</p></div></div>
             <form id="codeForm" class="form-row">
               <select id="codeTrack" aria-label="المسار" required></select>
-              <input id="codeCount" type="number" min="1" max="50" value="1" aria-label="عدد الأكواد" required>
-              <input id="codeDays" type="number" min="1" max="365" value="30" aria-label="مدة الصلاحية بالأيام" required>
+              <input id="codeCount" type="number" min="1" max="50" value="1" aria-label="عدد الأكواد" title="عدد الأكواد اللي هتتولد في مرة واحدة" required>
+              <input id="codeDays" type="number" min="1" max="365" value="30" aria-label="مدة الصلاحية بالأيام" title="كل كود هيصلح لمدة كم يوم من وقت التوليد" required>
               <input id="codeNote" type="text" maxlength="200" placeholder="ملاحظة (اختياري)">
               <button id="codeButton" class="btn primary" type="submit">توليد أكواد</button>
             </form>
+            <p class="muted">الصندوق الأول: عدد الأكواد. الصندوق التاني: مدة صلاحية كل كود بالأيام.</p>
             <div id="codeError" class="error" hidden></div>
             <div id="codeResult" class="notice success" hidden>
               <textarea id="codeOutput" rows="4" readonly></textarea>
@@ -159,11 +160,12 @@
             </div>
           </div>
           <div class="panel">
-            <div class="panel-head"><div><h3>الأكواد الصادرة</h3><p>الحالة بتاعة كل كود ومين استخدمه.</p></div><span id="codesCount" class="chip">0 كود</span></div>
+            <div class="panel-head"><div><h3>الأكواد الصادرة</h3><p>الرقم الظاهر هو معرّف الكود (أول 8 حروف من بصمته). الكود الأصلي بيظهر مرة واحدة وقت التوليد. تقدر تحذف أي كود من هنا.</p></div><span id="codesCount" class="chip">0 كود</span></div>
+            <div id="codeDeleteError" class="error" hidden></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>الكود</th><th>المسار</th><th>الحالة</th><th>الصلاحية</th><th>المستفيد</th></tr></thead>
-                <tbody id="codesBody"><tr><td colspan="5" class="empty">لا توجد أكواد بعد.</td></tr></tbody>
+                <thead><tr><th>معرّف الكود</th><th>المسار</th><th>الحالة</th><th>الصلاحية</th><th>المستفيد</th><th>إجراء</th></tr></thead>
+                <tbody id="codesBody"><tr><td colspan="6" class="empty">لا توجد أكواد بعد.</td></tr></tbody>
               </table>
             </div>
           </div>

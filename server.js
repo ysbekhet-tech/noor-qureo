@@ -1735,6 +1735,47 @@ async function handleAdmin(request, response, subroute, method, url) {
     return;
   }
 
+  if (method === 'DELETE' && subroute === '/api/codes') {
+    assertOrigin(request);
+    const rate = rateLimit(`admin-code-delete:${clientIp(request)}`, 30, 60 * 60 * 1000);
+    if (!rate.ok) { rejectRate(response, rate); return true; }
+
+    const id = String(url.searchParams.get('id') || '').trim().toLowerCase();
+    if (id.length < 8 || !/^[a-f0-9]+$/.test(id)) {
+      sendJson(response, 400, { error: 'معرف الكود غير صالح.' });
+      return true;
+    }
+
+    const outcome = await store.update((data) => {
+      const codes = data.codes || (data.codes = {});
+      const matches = Object.keys(codes).filter((key) => key.startsWith(id));
+      if (!matches.length) return { error: 'not_found' };
+      if (matches.length > 1) return { error: 'ambiguous' };
+
+      const removed = codes[matches[0]];
+      delete codes[matches[0]];
+      data.audit.push({
+        at: new Date().toISOString(),
+        action: 'code_deleted',
+        ip: clientIp(request),
+        note: `${matches[0].slice(0, 8)} — ${removed?.status || 'unknown'}`,
+      });
+      if (data.audit.length > 500) data.audit.splice(0, data.audit.length - 500);
+      return { ok: true, id: matches[0].slice(0, 8), status: removed?.status || 'unknown' };
+    });
+
+    if (outcome.error === 'not_found') {
+      sendJson(response, 404, { error: 'الكود ده مش موجود.' });
+      return true;
+    }
+    if (outcome.error === 'ambiguous') {
+      sendJson(response, 400, { error: 'المعرف ده بيطابق أكتر من كود — جرب حرف واحد زيادة.' });
+      return true;
+    }
+    sendJson(response, 200, { ok: true, ...outcome, message: 'تم حذف الكود.' });
+    return true;
+  }
+
   if (method === 'GET' && subroute === '/api/requests') {
     const data = await store.read();
     const items = Object.values(data.requests)
