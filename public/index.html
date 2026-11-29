@@ -66,10 +66,12 @@
       <div id="trackGrid" class="track-grid"></div>
     </section>
 
-    <section id="requestCard" class="view card" hidden>
+    <div id="requestModal" class="modal-backdrop" hidden>
+    <section id="requestCard" class="modal-card card" role="dialog" aria-modal="true" aria-labelledby="requestTitle">
+      <button id="closeRequestModal" class="modal-close" type="button" aria-label="إغلاق">×</button>
       <div class="view-head">
         <span class="step-badge">01</span>
-        <div><h2>بياناتك وإيصال الدفع</h2><p>الباسورد بيتبعت لـ QUREO وبيتحفظ داخل قاعدة مشفرة عشان الأدمن يجهّز المسار.</p></div>
+        <div><h2 id="requestTitle">بياناتك وإيصال الدفع</h2><p>الباسورد بيتبعت لـ QUREO وبيتحفظ داخل قاعدة مشفرة عشان الأدمن يجهّز المسار.</p></div>
         <span id="selectedTrackLabel" class="section-chip">—</span>
       </div>
 
@@ -118,7 +120,7 @@
         <div id="requestError" class="error" hidden></div>
         <div class="form-actions">
           <button id="requestButton" class="btn primary lg" type="submit">إرسال للمراجعة</button>
-          <button id="backToGrades" class="btn text-btn" type="button">رجوع للمسارات</button>
+          <button id="backToGrades" class="btn text-btn" type="button">إغلاق</button>
         </div>
       </form>
 
@@ -161,6 +163,7 @@
         </div>
       </div>
     </section>
+    </div>
 
     <section id="pendingCard" class="view card narrow" hidden>
       <div class="view-head">

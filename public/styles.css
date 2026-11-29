@@ -283,6 +283,41 @@ h4 { font-size: 15px; margin-bottom: 4px; }
 
 .card { padding: clamp(20px, 4vw, 36px); }
 .card.narrow { max-width: 640px; margin-inline: auto; }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(15, 23, 42, .58);
+  backdrop-filter: blur(4px);
+}
+.modal-backdrop[hidden] { display: none; }
+body.modal-open { overflow: hidden; }
+.modal-card {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, .28);
+}
+.modal-close {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  width: 36px; height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal-card .view-head { padding-inline-end: 44px; }
 .view-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px; }
 .view-head > div:nth-child(2) { flex: 1; }
 .view-head p { font-size: 13px; line-height: 1.7; margin: 0; }

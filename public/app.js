@@ -2,7 +2,7 @@
 
 const $ = (id) => document.getElementById(id);
 
-const SECTIONS = ['introCard', 'requestCard', 'pendingCard', 'dashboard'];
+const SECTIONS = ['introCard', 'pendingCard', 'dashboard'];
 
 const state = {
   track: 'grade1_js',
@@ -26,6 +26,20 @@ async function api(path, options = {}) {
 function showSection(id) {
   for (const section of SECTIONS) $(section).hidden = section !== id;
   if (id !== 'dashboard') stopPolling();
+  if (id !== 'requestCard') closeRequestModal();
+}
+
+function openRequestModal() {
+  $('requestModal').hidden = false;
+  document.body.classList.add('modal-open');
+  $('closeRequestModal').focus();
+}
+
+function closeRequestModal() {
+  if ($('requestModal').hidden) return;
+  $('requestModal').hidden = true;
+  document.body.classList.remove('modal-open');
+  setError('requestError', '');
 }
 
 function setError(id, message) {
@@ -136,7 +150,8 @@ function renderMe(data) {
     return;
   }
   if (status === 'rejected') {
-    showSection('requestCard');
+    showSection('introCard');
+    openRequestModal();
     setError('requestError', data.payment?.note || 'تم رفض الدفع. راجع الصورة وأعد الإرسال.');
     $('studentId').value = student.id || '';
     return;
@@ -275,7 +290,7 @@ function renderTracks(tracks, offer) {
     card.addEventListener('click', () => {
       selectTrack(track.id);
       setError('requestError', '');
-      showSection('requestCard');
+      openRequestModal();
     });
     grid.appendChild(card);
   }
@@ -296,9 +311,16 @@ $('continueButton').addEventListener('click', () => {
   $('trackGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
-$('backToGrades').addEventListener('click', () => {
-  setError('requestError', '');
-  showSection('introCard');
+$('backToGrades').addEventListener('click', closeRequestModal);
+
+$('closeRequestModal').addEventListener('click', closeRequestModal);
+
+$('requestModal').addEventListener('click', (event) => {
+  if (event.target === $('requestModal')) closeRequestModal();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !$('requestModal').hidden) closeRequestModal();
 });
 
 $('screenshot').addEventListener('change', () => {
