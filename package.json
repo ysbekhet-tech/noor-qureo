@@ -9,6 +9,7 @@
     "hash": "node tools/hash-password.js",
     "seed:demo": "node tools/seed-demo.js",
     "demo:clear": "node tools/seed-demo.js --clear",
+    "reset:store": "node tools/reset-store.js",
     "test": "node --test test/*.test.js"
   }
 }
