@@ -193,9 +193,25 @@ function selectTrack(id) {
   state.track = id;
   const track = state.tracks.find((item) => item.id === id);
   if (track) {
-    $('priceLabel').textContent = track.free
-      ? 'المسار ده مجاني'
-      : `المبلغ: ${track.price} جنيه مصري`;
+    const price = Number(track.price);
+    const originalPrice = Number(track.originalPrice ?? price);
+    const oldPrice = $('oldPriceLabel');
+    const saveLabel = $('saveLabel');
+    if (track.free) {
+      $('priceLabel').textContent = 'المسار ده مجاني';
+      oldPrice.hidden = true;
+      saveLabel.hidden = true;
+    } else if (track.offer && originalPrice > price) {
+      $('priceLabel').textContent = `المبلغ بعد الخصم: ${price} جنيه مصري`;
+      oldPrice.textContent = `قبل الخصم: ${originalPrice} جنيه`;
+      oldPrice.hidden = false;
+      saveLabel.textContent = `وفّرت ${originalPrice - price} جنيه — خصم ${track.discountPercent || 50}%`;
+      saveLabel.hidden = false;
+    } else {
+      $('priceLabel').textContent = `المبلغ: ${price} جنيه مصري`;
+      oldPrice.hidden = true;
+      saveLabel.hidden = true;
+    }
     $('selectedTrackLabel').textContent = `${track.label} — ${track.courseLabel}`;
   }
   for (const card of document.querySelectorAll('.track')) {
@@ -203,16 +219,27 @@ function selectTrack(id) {
   }
 }
 
-function renderTracks(tracks) {
+function renderTracks(tracks, offer) {
   const grid = $('trackGrid');
   grid.innerHTML = '';
   if (!tracks?.length) {
     tracks = [{
       id: 'grade1_js', label: 'الصف الأول الثانوي', courseLabel: 'JavaScript',
-      price: 120, chapters: 42, enabled: true, free: false,
+      price: 60, originalPrice: 120, discountPercent: 50, offer: true,
+      chapters: 42, enabled: true, free: false,
     }];
   }
   state.tracks = tracks;
+  const offerPercent = Number(offer?.percent) || tracks.find((item) => item.offer)?.discountPercent || 50;
+  if (offer?.active !== false && offerPercent > 0) {
+    $('offerBanner').textContent = `عرض خاص: خصم ${offerPercent}% على كل المسارات — السعر بعد الخصم ظاهر جنب كل مسار`;
+    $('promoChip').textContent = `🔥 خصم ${offerPercent}% شغّال دلوقتي`;
+    $('offerBanner').hidden = false;
+    $('promoChip').hidden = false;
+  } else {
+    $('offerBanner').hidden = true;
+    $('promoChip').hidden = true;
+  }
 
   for (const track of tracks) {
     const card = el('button', `track${track.enabled ? '' : ' locked'}`);
@@ -230,7 +257,15 @@ function renderTracks(tracks) {
     top.append(icon, titleWrap);
 
     const bottom = el('div', 'track-bottom');
+    const originalPrice = Number(track.originalPrice ?? track.price);
+    const price = Number(track.price);
+    const priceText = track.free
+      ? 'مجاني'
+      : track.offer && originalPrice > price
+        ? `كان ${originalPrice} ← ${price} جنيه`
+        : `${price} جنيه`;
     bottom.append(
+      el('span', 'track-price', priceText),
       el('span', 'track-meta', track.enabled ? 'دفع مرة واحدة' : 'قيد التجربة'),
       el('span', `track-tag${track.enabled ? '' : ' muted'}`, track.enabled ? (track.free ? 'مجاني' : 'متاح دلوقتي') : 'قريبًا'),
       el('span', 'track-arrow', track.enabled ? '←' : '•'),
@@ -251,7 +286,7 @@ function renderTracks(tracks) {
 async function loadTracks() {
   try {
     const data = await api('/api/config');
-    renderTracks(data.tracks || []);
+    renderTracks(data.tracks || [], data.offer);
   } catch {
     renderTracks([]);
   }

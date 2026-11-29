@@ -32,7 +32,11 @@ const PORT = Number(process.env.PORT || 3000);
 const BASE = 'https://me-tp.qureo.education';
 const MAX_DIAMOND_PER_CHAPTER = 5;
 const DEFAULT_TRACK = 'grade1_js';
-const BUILD_VERSION = '1.0.1';
+const BUILD_VERSION = '1.0.2';
+
+// Limited-time promotion: half price on every paid track. The original price
+// is kept alongside the charged price so the UI can show the saving clearly.
+const DISCOUNT_PERCENT = 50;
 
 // Public service catalogue inspired by the publicly visible QUREO solver market.
 // All tracks accept submissions so students can log in while each course is
@@ -44,7 +48,8 @@ const TRACKS = {
     courseLabel: 'JavaScript',
     sectionId: 5,
     courseId: 'javascript_ar',
-    price: 120,
+    originalPrice: 120,
+    price: 60,
     chapters: 42,
     enabled: true,
   },
@@ -54,7 +59,8 @@ const TRACKS = {
     courseLabel: 'Python',
     sectionId: null,
     courseId: 'python_ar',
-    price: 150,
+    originalPrice: 150,
+    price: 75,
     chapters: 25,
     enabled: true,
   },
@@ -64,7 +70,8 @@ const TRACKS = {
     courseLabel: 'JavaScript',
     sectionId: null,
     courseId: 'javascript_ar',
-    price: 150,
+    originalPrice: 150,
+    price: 75,
     chapters: 54,
     enabled: true,
   },
@@ -74,7 +81,8 @@ const TRACKS = {
     courseLabel: 'Python + JavaScript',
     sectionId: null,
     courseId: null,
-    price: 250,
+    originalPrice: 250,
+    price: 125,
     chapters: 79,
     enabled: true,
   },
@@ -84,7 +92,8 @@ const TRACKS = {
     courseLabel: 'كيريو + الثقافة المالية + سفنكس',
     sectionId: null,
     courseId: null,
-    price: 350,
+    originalPrice: 350,
+    price: 175,
     chapters: 101,
     enabled: true,
   },
@@ -94,7 +103,8 @@ const TRACKS = {
     courseLabel: 'SPRIX',
     sectionId: null,
     courseId: null,
-    price: 100,
+    originalPrice: 100,
+    price: 50,
     chapters: 22,
     enabled: true,
   },
@@ -104,6 +114,7 @@ const TRACKS = {
     courseLabel: 'البورصة والأسهم',
     sectionId: null,
     courseId: null,
+    originalPrice: 0,
     price: 0,
     chapters: 30,
     enabled: true,
@@ -114,6 +125,7 @@ const TRACKS = {
     courseLabel: 'تقرير شامل',
     sectionId: null,
     courseId: null,
+    originalPrice: 0,
     price: 0,
     chapters: 0,
     enabled: true,
@@ -125,11 +137,15 @@ function getTrack(id) {
 }
 
 function publicTrack(track) {
+  const originalPrice = track.originalPrice ?? track.price;
   return {
     id: track.id,
     label: track.label,
     courseLabel: track.courseLabel,
     price: track.price,
+    originalPrice,
+    discountPercent: originalPrice > track.price ? DISCOUNT_PERCENT : 0,
+    offer: originalPrice > track.price,
     chapters: track.chapters,
     enabled: track.enabled,
     free: track.price === 0,
@@ -898,11 +914,17 @@ async function handlePublicApi(request, response, url, method) {
     sendJson(response, 200, {
       ok: true,
       version: BUILD_VERSION,
-      price: 120,
+      price: 60,
+      originalPrice: 120,
+      offer: {
+        active: true,
+        percent: DISCOUNT_PERCENT,
+        label: `عرض خصم ${DISCOUNT_PERCENT}%`,
+      },
       tracks: Object.values(TRACKS).map(publicTrack),
       paymentMethods: [
-        { id: 'instapay', label: 'انستا باي', price: 120 },
-        { id: 'activation_code', label: 'كود تفعيل', price: 120 },
+        { id: 'instapay', label: 'انستا باي', price: 60 },
+        { id: 'activation_code', label: 'كود تفعيل', price: 60 },
       ],
       activationEnabled: true,
     });

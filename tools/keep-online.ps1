@@ -73,6 +73,39 @@ function Update-UrlFile {
   }
 }
 
+function Update-PagesTarget {
+  $tokenFile = Join-Path $dataDir 'github-token.txt'
+  if (-not (Test-Path $tokenFile) -or -not (Test-Path $urlFile)) { return }
+  $token = (Get-Content $tokenFile -Raw).Trim()
+  if (-not $token) { return }
+  $origin = (Get-Content $urlFile -Raw).Trim()
+  if (-not $origin) { return }
+
+  $headers = @{
+    Authorization = "Bearer $token"
+    Accept = 'application/vnd.github+json'
+    'X-GitHub-Api-Version' = '2022-11-28'
+  }
+  $api = 'https://api.github.com/repos/ysbekhet-tech/noor-qureo/contents/docs/target.js'
+  $wanted = "window.NOOR_ORIGIN = '$origin';`nwindow.NOOR_ADMIN_PATH = '/admin-LLcULFeqGQPRhaYX';`n"
+
+  try {
+    $existing = Invoke-RestMethod -Uri $api -Headers $headers -TimeoutSec 10 -ErrorAction Stop
+    $existingText = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($existing.content -replace '\s', '')))
+    if ($existingText -eq $wanted) { return }
+    $payload = @{
+      message = 'Update stable link target'
+      content = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($wanted))
+      sha = $existing.sha
+      branch = 'main'
+    } | ConvertTo-Json -Compress
+    Invoke-RestMethod -Method Put -Uri $api -Headers $headers -Body $payload -ContentType 'application/json' -TimeoutSec 15 -ErrorAction Stop | Out-Null
+    Write-Watch "Pages target updated: $origin"
+  } catch {
+    Write-Watch ('Pages update failed: ' + $_.Exception.Message)
+  }
+}
+
 Write-Watch 'Watchdog started'
 
 while ($true) {
@@ -95,6 +128,7 @@ while ($true) {
     }
 
     Update-UrlFile
+    Update-PagesTarget
   } catch {
     Write-Watch ('ERROR: ' + $_.Exception.Message)
   }
